@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f4f5ed">
+  <title>루틴팜 — 감자와 함께 키우는 학습 루틴</title>
+  <meta name="description" content="과제와 일정을 작은 미션으로 나누고, 완료할 때마다 감자 친구가 자라는 대학생 학습 루틴 도우미">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="image" href="assets/character/idle.gif">
+  <style>
+    :root{
+      --ink:#26342b; --muted:#5f6b61; --line:#e6e9df; --paper:#fbfcf7;
+      --green:#55795b; --green-dark:#365b41; --mint:#e3f1df; --lime:#cde99d;
+      --potato:#f6d7a4; --potato-dark:#c98a4b;
+      --shadow:0 18px 50px rgba(45,67,48,.08); --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f5ed;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    :focus-visible{outline:3px solid #8fb48a;outline-offset:2px}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .app{max-width:1440px;margin:0 auto;padding:28px 34px 48px}
+
+    /* 상단 바 */
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:21px;letter-spacing:-.04em;min-width:0;white-space:nowrap;flex:none}
+    .brand-mark{width:42px;height:42px;border-radius:13px;display:block;box-shadow:0 7px 15px #55795b36;flex:none}
+    .brand-mark img{width:100%;height:100%;display:block}
+    .top-actions{display:flex;align-items:center;gap:10px;min-width:0}
+    .sync-pill,.profile-pill{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;color:var(--ink);font-size:13px;font-weight:700;min-width:0}
+    .sync-light{width:8px;height:8px;border-radius:50%;background:#f0b54f;flex:none}
+    .profile-pill{padding:5px 12px 5px 5px;max-width:220px}
+    .profile-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .avatar-mini{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--potato);flex:none;overflow:hidden}
+    .avatar-mini img{width:26px;height:26px;object-fit:contain}
+
+    /* 탭 */
+    .page-tabs{display:flex;gap:7px;margin:0 0 23px}
+    .tab{border:0;background:transparent;padding:10px 16px;border-radius:12px;color:#5f6b61;font-weight:750;font-size:14px;white-space:nowrap}
+    .tab[aria-selected="true"]{background:#e3ebdf;color:var(--green-dark)}
+
+    /* 레이아웃: minmax(0,1fr)로 내용물이 페이지 폭을 늘리지 않게 함 */
+    .grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(295px,.88fr);gap:20px;align-items:start}
+    .main-col,.side-col{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+    .card{background:var(--paper);border:1px solid #e9ebdf;border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+
+    /* 히어로 + 캐릭터 */
+    .hero{min-height:270px;overflow:hidden;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;align-items:center;gap:10px;padding:28px 30px 28px 34px;background:linear-gradient(112deg,#e3f1df 0%,#eaf3df 49%,#f6e9ce 100%)}
+    .hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:170px;top:-164px;background:#ffffff45;pointer-events:none}
+    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:850;color:#4f6e53}
+    h1{font-size:29px;line-height:1.25;letter-spacing:-.055em;margin:10px 0 14px}
+    .cheer-bubble{position:relative;z-index:1;background:#fff;border:1px solid #fff;border-radius:18px;padding:12px 16px 13px;max-width:440px;box-shadow:0 10px 24px #3d583014}
+    .cheer-bubble:after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;background:#fff;transform:rotate(45deg);border-radius:3px}
+    .cheer-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:850;color:#4f6e53;background:#eef6e9;border-radius:999px;padding:3px 9px;margin-bottom:6px}
+    .cheer-text{margin:0;font-size:15px;font-weight:750;line-height:1.55;color:#34463a;letter-spacing:-.02em}
+    .cheer-bubble.pop{animation:pop .45s ease}
+    @keyframes pop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+    .hero-bottom{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}
+    .level-chip{display:flex;align-items:center;gap:7px;background:#fff9;border:1px solid #fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800}
+    .xp-line{display:flex;align-items:center;gap:8px;color:#4f5d52;font-size:12px;font-weight:750}
+    .xp-track{width:112px;height:7px;background:#ffffffbd;border-radius:99px;overflow:hidden}
+    .xp-fill{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .45s ease}
+    .pet-stage{height:230px;display:grid;place-items:center;position:relative;z-index:1}
+    .pet-glow{position:absolute;width:178px;height:178px;background:#f7d9827a;border-radius:50%;top:22px}
+    .pet-shadow{position:absolute;bottom:34px;width:118px;height:14px;border-radius:50%;background:#70825d;opacity:.16}
+    .pet-btn{position:relative;border:0;background:transparent;padding:0;border-radius:50%;width:230px;height:230px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+    .pet{width:100%;height:100%;object-fit:contain;transform:scale(var(--grow,1.2));transform-origin:50% 70%;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+    .pet-btn:active .pet{transform:scale(calc(var(--grow,1.2) * .95))}
+    .pet.still{animation:bob 3.3s ease-in-out infinite}
+    @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+    .pet-name{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#ffffffd9;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;color:#4f5d52;white-space:nowrap}
+    .equipped-badge{position:absolute;right:14px;bottom:44px;z-index:3;display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#fff;border:2px solid #fff9d8;font-size:23px;box-shadow:0 6px 16px #384b3330;transform:rotate(8deg)}
+    .xp-float{position:absolute;top:30px;left:50%;z-index:4;transform:translateX(-50%);font-weight:900;font-size:18px;color:#3f8a52;text-shadow:0 2px 0 #fff,0 0 8px #fff;opacity:0;pointer-events:none;white-space:nowrap}
+    .xp-float.show{animation:floatUp 1.6s ease-out forwards}
+    @keyframes floatUp{0%{opacity:0;transform:translate(-50%,14px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+    .spark{position:absolute;color:#fff;font-size:18px;animation:twinkle 2.2s infinite;pointer-events:none}
+    .spark.s1{top:18px;left:22px}.spark.s2{top:48px;right:8px;animation-delay:.8s}
+    @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+    /* 캘린더 */
+    .week-card{padding:22px 23px 20px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+    .section-title{margin:0;font-size:17px;letter-spacing:-.035em}
+    .section-sub{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .week-controls{display:flex;align-items:center;gap:7px;flex:none}
+    .week-label{font-size:13px;font-weight:800;min-width:124px;text-align:center}
+    .icon-btn{border:1px solid var(--line);width:34px;height:34px;border-radius:10px;background:#fff;color:#4f5d52;font-weight:800}
+    .calendar{display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+    .day{min-height:212px;border:1px solid #e9ebe3;border-radius:15px;background:#fff;padding:8px 8px 10px;position:relative;transition:border .2s,background .2s;scroll-snap-align:start}
+    .day.today{background:#f1f7ec;border-color:#bbd4b7}
+    .day.selected{outline:2px solid #83a47e;outline-offset:1px}
+    .day-top{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;padding:3px 2px 9px;color:inherit;border-radius:8px}
+    .day-name{font-size:11px;letter-spacing:.08em;color:#5f6b61;font-weight:800}
+    .day-num{font-size:14px;font-weight:850;color:#3f4d42}
+    .day.today .day-num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff}
+    .task-chip{display:block;width:100%;text-align:left;border:0;border-radius:9px;padding:7px 7px 7px 8px;margin:0 0 6px;font-size:11px;line-height:1.45;color:#34433a;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+    .task-chip .task-time{display:block;font-size:10px;color:#56645a;margin-bottom:2px}
+    .task-chip.done{text-decoration:line-through;opacity:.62}
+    .task-chip.type-class{background:#e5f0fa}.task-chip.type-assignment{background:#fbe9e2}.task-chip.type-study{background:#e7f2df}.task-chip.type-life{background:#f5edcf}.task-chip.type-lecture{background:#eee9fb}
+    .more-count{font-size:11px;color:#5f6b61;padding:2px 4px}
+    .add-small{border:1px dashed #c3cdbf;background:#fbfcf8;color:#56665a;border-radius:8px;width:100%;padding:6px;font-size:11px;margin-top:2px}
+
+    /* 할 일 / 도감 / 파트너 */
+    .lower-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+    .list-card,.collection-card{padding:21px 22px}
+    .today-list{display:grid;gap:8px}
+    .today-task{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:10px 11px;border:1px solid #edf0e9;background:#fff;border-radius:13px}
+    .check{width:22px;height:22px;border:1.5px solid #b3c0b2;border-radius:7px;background:#fff;display:grid;place-items:center;color:white;font-size:13px;padding:0}
+    .check.checked{background:var(--green);border-color:var(--green)}
+    .today-task-title{font-size:13px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+    .today-task-title.done{text-decoration:line-through;color:#6b776d}
+    .today-task-meta{font-size:11px;color:#5f6b61;margin-top:3px}
+    .today-task-meta a{color:var(--green-dark)}
+    .xp-tag{border-radius:99px;background:#f7f0d7;color:#7d6420;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+    .del-btn{border:0;background:transparent;color:#8a6a5a;width:28px;height:28px;border-radius:8px;font-size:14px;padding:0}
+    .del-btn:hover{background:#fbeee8}
+    .empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:12px;line-height:1.6}
+    .pet-card{padding:21px 23px;background:#eff5e9;overflow:hidden;position:relative}
+    .pet-card .section-head{margin-bottom:12px}
+    .pet-mood{font-size:12px;color:#4f5d52;margin:4px 0 0;font-weight:700}
+    .partner-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center}
+    .partner-avatar{width:86px;height:86px;border-radius:26px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 18px #3d58301a}
+    .partner-avatar img{width:66px;height:66px;object-fit:contain}
+    .partner-stats{display:grid;gap:6px;font-size:12px;color:#4f5d52}
+    .partner-stats b{color:#2f4a36}
+    .partner-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+    .streak{background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px 11px;font-size:11px;color:#4f5d52;font-weight:750;white-space:nowrap}
+    .streak b{color:#a95f2b}
+    .collection-card{background:#fffdf8}
+    .collection-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:8px}
+    .collection-count{font-size:11px;color:#6f6345;font-weight:800;white-space:nowrap}
+    .collection-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .collect-item{min-height:68px;border:1px solid #efeee6;border-radius:13px;background:#fff;display:grid;place-items:center;position:relative;padding:7px 3px;color:inherit}
+    .collect-item .collect-icon{font-size:22px;filter:drop-shadow(0 2px 2px #39463420)}
+    .collect-item.locked{background:#f6f6f2}
+    .collect-item.locked .collect-icon{filter:grayscale(1);opacity:.5}
+    .collect-item.equipped{border-color:#81a27d;background:#eef7e9}
+    .collect-item .collect-name{font-size:10px;font-weight:750;margin-top:2px;color:#56625a;text-align:center;line-height:1.3}
+    .lock-dot{position:absolute;right:5px;top:5px;font-size:9px}
+    .view-all{border:0;background:transparent;color:var(--green-dark);font-size:12px;font-weight:850;padding:8px 0 0}
+    .side-note{font-size:11px;color:var(--muted);line-height:1.6;margin:0;padding:0 3px}
+    .view{display:none}.view.active{display:block}
+    .collection-view{padding:25px}
+    .collection-view h2{margin:0;font-size:22px;letter-spacing:-.04em}
+    .collection-view>p{color:var(--muted);font-size:13px;margin:7px 0 22px}
+    .collection-full{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .collection-full .collect-item{min-height:125px}
+    .collection-full .collect-icon{font-size:34px}
+    .collection-full .collect-name{font-size:12px}
+    .collection-full .unlock-at{font-size:11px;color:#5f6b61;margin-top:4px;text-align:center}
+    .history-view{padding:25px}
+    .history-view h2{margin:0 0 15px;font-size:22px;letter-spacing:-.04em}
+    .history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .history-row:last-child{border:0}
+    .history-date{color:#5f6b61;font-size:11px;margin-left:4px}
+
+    /* 모달 */
+    .modal-backdrop{position:fixed;inset:0;background:#1e2b22a8;display:none;place-items:center;padding:18px;z-index:60;backdrop-filter:blur(4px)}
+    .modal-backdrop.show{display:grid}
+    .modal{width:min(510px,100%);background:#fcfdf9;border-radius:22px;padding:25px;box-shadow:0 20px 80px #19291c55;max-height:92vh;overflow:auto}
+    .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .modal h2{margin:0;font-size:21px;letter-spacing:-.04em}
+    .modal-desc{font-size:12px;color:var(--muted);line-height:1.6;margin:7px 0 0}
+    .close-btn{border:0;background:#eef1e9;color:#4f5d52;width:34px;height:34px;border-radius:10px;font-size:18px;flex:none}
+    .field{display:grid;gap:7px;margin:13px 0}
+    .field label,.field .label{font-size:12px;font-weight:800;color:#45524a}
+    .field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    .field input,.rf-input{min-width:0;-webkit-appearance:none;appearance:none}
+    .field input[type=date],.field input[type=time],.rf-input[type=date]{min-height:46px}
+    /* 16px: iOS에서 입력창을 누를 때 화면이 확대되지 않게 함 */
+    .field input,.field select,.rf-input,.rf-select,.rf-textarea{width:100%;border:1px solid #d3dbcf;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);outline:none;font-size:16px}
+    .field input:focus,.field select:focus,.rf-input:focus,.rf-select:focus,.rf-textarea:focus{border-color:#789879;box-shadow:0 0 0 3px #dcebdd}
+    .help{color:var(--muted);font-size:11px;line-height:1.55}
+    .security-note{border:1px solid #ebdfbd;background:#fff9e9;border-radius:12px;padding:11px 12px;color:#665a38;font-size:12px;line-height:1.6;margin:14px 0}
+    .modal-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:18px}
+    .btn{border:0;border-radius:11px;padding:11px 15px;font-size:13px;font-weight:850}
+    .btn.primary{background:var(--green);color:white}.btn.primary:hover{background:var(--green-dark)}
+    .btn.secondary{background:#e8eee3;color:#3f4f44}.btn:disabled{opacity:.55;cursor:wait}
+    .btn.small{padding:8px 11px;font-size:12px}
+    .form-msg{min-height:18px;color:#8a5a2c;font-size:12px;margin-top:9px;line-height:1.55}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;pointer-events:none;z-index:80;background:#293b2e;color:#fff;border-radius:999px;padding:11px 17px;font-size:13px;font-weight:750;box-shadow:0 10px 25px #1b291e3d;transition:all .25s;max-width:calc(100vw - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .hidden{display:none!important}
+
+    /* 로그인 */
+    .rf-login{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#f3f8eb,#fff6e6);display:grid;place-items:center;padding:22px;overflow:auto}
+    .rf-login[hidden]{display:none}
+    .rf-login-layout{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center;margin:auto}
+    .rf-welcome{padding:40px;min-height:470px;background:linear-gradient(140deg,#d8eacb,#fff3d3);border-radius:34px;position:relative;overflow:hidden}
+    .rf-welcome h1{font-size:clamp(30px,4.5vw,52px);line-height:1.17;color:#315840}
+    .rf-welcome p{max-width:430px;line-height:1.85;color:#4c5f4b;margin:0}
+    .rf-welcome-pet{display:block;width:230px;height:230px;margin:0 0 -40px auto;object-fit:contain;transform:scale(1.35);transform-origin:50% 75%}
+    .rf-login-card{background:white;padding:34px;border:1px solid #e4eadd;border-radius:28px;box-shadow:var(--shadow)}
+    .rf-login-brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:19px;letter-spacing:-.04em;margin-bottom:18px}.rf-login-brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 6px 14px #55795b30}
+    .rf-login-card h2{font-size:25px;margin:0 0 9px}.rf-login-card p{font-size:13px;line-height:1.75;color:#5f6b61}
+    .rf-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:4px 0 2px}
+    .rf-pick button{min-height:80px;border:2px solid #e5eadf;background:#fafcf8;border-radius:16px;font-size:30px;padding:6px 2px;color:inherit}
+    .rf-pick button img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto}
+    .rf-pick button.selected{border-color:#608b66;background:#eaf5df}
+    .rf-pick button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
+    .rf-pick small{display:block;font-size:11px;color:#45604a;font-weight:700;margin-top:3px}
+    .rf-primary{border:0;border-radius:12px;background:#55795b;color:white;padding:12px 18px;font-weight:800}
+    .rf-primary:hover{background:var(--green-dark)}
+    .rf-soft{border:1px solid #d9e6d4;background:#f2f8ee;color:#365b41;border-radius:11px;padding:9px 12px;font-weight:750;font-size:12px}
+    .rf-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .rf-note{font-size:12px;color:var(--muted);line-height:1.6}
+    .rf-page{padding:25px}.rf-heading{font-size:24px;margin:7px 0 9px}.rf-sub{color:var(--muted);font-size:13px;line-height:1.8}
+    .rf-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.rf-panel{background:#f9fcf6;border:1px solid #e7ebdf;padding:18px;border-radius:18px;min-width:0}
+    .rf-panel h3{margin:0 0 12px;font-size:16px}.rf-form{display:grid;gap:10px}
+    .rf-textarea{min-height:90px;resize:vertical}
+    .rf-question{border:1px solid #e3e8dd;background:#fff;border-radius:14px;padding:15px;margin-top:12px;overflow-wrap:anywhere}
+    .rf-question-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .rf-step{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;line-height:1.5}
+    .rf-step input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#55795b}
+    .rf-option{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px;line-height:1.5}
+    .rf-option input{margin-top:3px;accent-color:#55795b}
+    .rf-progress{height:8px;background:#e0eade;border-radius:20px;overflow:hidden;margin-top:8px}.rf-progress>div{height:100%;background:#5f9a5b;transition:width .3s}
+    .badge-late{display:inline-block;background:#fbe9e2;color:#8a4a2c;border-radius:99px;padding:2px 7px;font-size:11px;font-weight:800}
+    .badge-done{display:inline-block;background:#e3f1df;color:#365b41;border-radius:99px;padding:2px 7px;font-size:11px;font-weight:800}
+    .mission-desc{font-size:12px;color:#4f5d52;background:#f7faf4;border-radius:10px;padding:8px 10px;margin:8px 0 0;white-space:pre-wrap}
+
+    /* 반응형 */
+    @media(max-width:1020px){
+      .grid{grid-template-columns:minmax(0,1fr)}
+      .side-col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+      .side-note{grid-column:1/-1}
+    }
+    @media(max-width:760px){
+      .rf-login{place-items:start center}
+      .rf-login-layout,.rf-two{grid-template-columns:minmax(0,1fr)}
+      .rf-welcome{min-height:0;padding:24px 24px 0}
+      .rf-welcome-pet{width:150px;height:150px;margin:-6px auto -18px}
+      .rf-login-card{padding:22px}
+      .rf-page{padding:18px}
+    }
+    @media(max-width:700px){
+      .app{padding:16px 13px 32px}
+      .brand{font-size:18px}.brand-mark{width:36px;height:36px;border-radius:11px}
+      .sync-pill{padding:9px 11px}.sync-pill .sync-label{display:none}
+      .profile-pill{max-width:140px}
+      .topbar{margin-bottom:14px}
+      .page-tabs{overflow-x:auto;margin-bottom:16px;padding-bottom:2px}
+      .hero{grid-template-columns:minmax(0,1fr) 128px;padding:20px 14px 20px 18px;min-height:0}
+      .hero h1{font-size:21px;margin-bottom:10px}
+      .cheer-bubble{padding:10px 12px}.cheer-text{font-size:13px}
+      .pet-stage{height:165px}.pet-btn{width:150px;height:150px}.pet-glow{width:112px;height:112px;top:20px}.pet-shadow{width:78px;bottom:26px}
+      .equipped-badge{width:34px;height:34px;font-size:18px;right:-2px;bottom:34px}
+      .pet-name{font-size:10px}
+      .hero:after{right:65px}
+      .xp-track{width:70px}
+      .lower-grid,.side-col{grid-template-columns:minmax(0,1fr)}
+      .week-card{padding:18px 14px}
+      .section-head{flex-wrap:wrap}
+      .week-controls{width:100%;justify-content:space-between}
+      .week-label{min-width:0;font-size:12px;flex:1}
+      .collection-full{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .today-task{grid-template-columns:22px minmax(0,1fr) auto;row-gap:6px}
+      .today-task .xp-tag{grid-column:2;justify-self:start}
+      .today-task .del-btn{grid-row:1;grid-column:3}
+    }
+    @media(max-width:480px){.field-row{grid-template-columns:minmax(0,1fr);gap:0}}
+    @media(max-width:380px){
+      .brand{gap:8px;font-size:17px}.profile-pill{max-width:112px}
+      .hero{grid-template-columns:minmax(0,1fr)}
+      .pet-stage{order:-1;height:150px}
+      .cheer-bubble:after{right:auto;left:50%;top:-7px;margin:0 0 0 -8px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+
+<!-- 시작 화면 -->
+<section class="rf-login" id="rfLogin" aria-label="루틴팜 시작하기">
+  <div class="rf-login-layout">
+    <div class="rf-welcome">
+      <div class="eyebrow">ROUTINE FARM · STUDY &amp; GROW</div>
+      <h1>오늘의 배움이<br>내일의 새싹으로 🌱</h1>
+      <p>과제를 작은 미션으로 나누고, 친구와 문제를 나누며, 나만의 감자 친구를 키워요.</p>
+      <img class="rf-welcome-pet" src="assets/character/idle.gif" alt="손을 흔드는 감자 캐릭터" width="320" height="320">
+    </div>
+    <form class="rf-login-card" id="rfLoginForm" novalidate>
+      <div class="rf-login-brand"><img src="assets/logo.svg" alt="" width="40" height="40"><span>루틴팜</span></div>
+      <div class="eyebrow">WELCOME TO YOUR FARM</div>
+      <h2>나의 정원 시작하기</h2>
+      <p>닉네임과 함께할 작물을 골라 주세요. 계정 인증 없이 이 브라우저에만 저장되는 데모 로그인이에요.</p>
+      <div class="field"><label for="rfNickname">닉네임</label><input id="rfNickname" maxlength="20" required placeholder="예: 공부하는 감자" autocomplete="nickname"></div>
+      <div class="field">
+        <span class="label" id="cropLabel">나의 첫 농작물</span>
+        <div class="rf-pick" id="rfCharacterPick" role="group" aria-labelledby="cropLabel">
+          <button type="button" class="selected" data-crop="potato" aria-pressed="true"><img src="assets/potato.png" alt=""><small>감자</small></button>
+          <button type="button" data-crop="carrot" disabled aria-disabled="true">🥕<small>준비 중</small></button>
+          <button type="button" data-crop="sweetpotato" disabled aria-disabled="true">🍠<small>준비 중</small></button>
+          <button type="button" data-crop="radish" disabled aria-disabled="true">🌱<small>준비 중</small></button>
+        </div>
+      </div>
+      <div class="form-msg" id="rfLoginMsg" aria-live="polite"></div>
+      <button class="rf-primary" type="submit" style="width:100%">내 정원 입장하기 →</button>
+      <p class="rf-note">시제품 안내 · 닉네임과 학습 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다. 회원가입과 서버 동기화는 아직 제공하지 않습니다.</p>
+    </form>
+  </div>
+</section>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"><img src="assets/logo.svg" alt="" width="42" height="42"></span><span>루틴팜</span></div>
+    <div class="top-actions">
+      <button class="sync-pill" id="openLms" type="button"><span class="sync-light" id="syncLight"></span><span class="sync-label" id="syncLabel">LearningX 연결하기</span><span aria-hidden="true">⌄</span><span class="sr-only">LearningX 연결 설정 열기</span></button>
+      <button class="profile-pill" id="rfProfile" type="button" title="닉네임 변경"><span class="avatar-mini"><img src="assets/potato.png" alt=""></span><span class="profile-name" id="rfProfileName">나의 정원</span></button>
+    </div>
+  </header>
+
+  <nav class="page-tabs" role="tablist" aria-label="주요 메뉴">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="view-home" data-view="home">오늘의 정원</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-missions" data-view="missions">학습 미션</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-friends" data-view="friends">문제 교환</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-collection" data-view="collection">수집 도감</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-history" data-view="history">성장 기록</button>
+  </nav>
+
+  <!-- 홈 -->
+  <section class="view active" id="view-home" role="tabpanel">
+    <div class="grid">
+      <main class="main-col">
+        <section class="card hero" aria-label="감자 캐릭터와 응원">
+          <div>
+            <div class="eyebrow">YOUR LITTLE GARDEN</div>
+            <h1>작은 실천이<br>감자를 쑥쑥 키워요</h1>
+            <div class="cheer-bubble" id="cheerBubble" aria-live="polite">
+              <span class="cheer-tag" id="cheerTag">🌱 학습 시작 전</span>
+              <p class="cheer-text" id="cheerText">준비됐어? 나랑 같이 시작하자!</p>
+            </div>
+            <div class="hero-bottom">
+              <div class="level-chip"><span aria-hidden="true">🌱</span><span id="levelText">Lv. 1 새싹 감자</span></div>
+              <div class="xp-line"><span id="xpText">0 / 100 XP</span><span class="xp-track" aria-hidden="true"><span class="xp-fill" id="xpFill" style="width:0%"></span></span></div>
+            </div>
+          </div>
+          <div class="pet-stage">
+            <span class="pet-glow" aria-hidden="true"></span><span class="pet-shadow" aria-hidden="true"></span>
+            <span class="spark s1" aria-hidden="true">✦</span><span class="spark s2" aria-hidden="true">✧</span>
+            <button class="pet-btn" id="petBtn" type="button" title="감자 쓰다듬기">
+              <img class="pet" id="petImg" src="assets/character/idle.gif" alt="감자 캐릭터가 편안하게 서 있어요" width="320" height="320">
+            </button>
+            <span class="xp-float" id="xpFloat" aria-hidden="true"></span>
+            <span id="petEquip" class="equipped-badge" role="img" aria-label="적용한 아이템">🌱</span>
+            <span class="pet-name" id="petName">감자 · Lv.1</span>
+          </div>
+        </section>
+
+        <section class="card week-card">
+          <div class="section-head">
+            <div><h2 class="section-title">이번 주 캘린더</h2><p class="section-sub">날짜를 눌러 할 일을 보고, 하나씩 완료해 보세요.</p></div>
+            <div class="week-controls"><button class="icon-btn" id="prevWeek" type="button" aria-label="이전 주">‹</button><span class="week-label" id="weekLabel" aria-live="polite"></span><button class="icon-btn" id="nextWeek" type="button" aria-label="다음 주">›</button><button class="icon-btn" id="thisWeek" type="button" aria-label="이번 주로 이동" title="이번 주">⌂</button></div>
+          </div>
+          <div class="calendar" id="calendar"></div>
+        </section>
+
+        <div class="lower-grid">
+          <section class="card list-card">
+            <div class="section-head">
+              <div><h2 class="section-title" id="selectedDayTitle">오늘 할 일</h2><p class="section-sub">완료하면 감자가 경험치를 먹고 자라요.</p></div>
+              <button class="btn secondary small" id="addTaskBtn" type="button">＋ 일정</button>
+            </div>
+            <div class="today-list" id="todayList"></div>
+          </section>
+          <section class="card collection-card">
+            <div class="collection-head"><div><h2 class="section-title">새로운 발견</h2><p class="section-sub">경험치를 모아 감자를 꾸며 보세요.</p></div><span class="collection-count" id="collectionCount"></span></div>
+            <div class="collection-mini" id="collectionMini"></div>
+            <button class="view-all" type="button" data-go="collection">도감 전체 보기 →</button>
+          </section>
+        </div>
+      </main>
+
+      <aside class="side-col">
+        <section class="card pet-card">
+          <div class="section-head"><div><h2 class="section-title">오늘의 파트너</h2><p class="pet-mood" id="petMood">🌱 학습 시작 전</p></div><div class="streak">✨ 오늘 <b id="streakNum">0</b>건 완료</div></div>
+          <div class="partner-row">
+            <div class="partner-avatar"><img src="assets/potato.png" alt="" width="66" height="66"></div>
+            <div class="partner-stats">
+              <div>이번 주 계획 <b id="weekProgressText">0 / 0</b></div>
+              <div class="xp-track" style="width:100%;height:9px;background:#e1eadc" aria-hidden="true"><span class="xp-fill" id="weekProgressFill" style="width:0%"></span></div>
+              <div>진행 중인 학습 미션 <b id="activeMissionCount">0</b>개</div>
+            </div>
+          </div>
+          <div class="partner-actions">
+            <button class="rf-soft" id="cheerAgain" type="button">💬 응원 한마디 더</button>
+            <button class="rf-soft" id="petAgain" type="button">💗 쓰다듬기</button>
+          </div>
+        </section>
+        <section class="card collection-card">
+          <div class="collection-head"><div><h2 class="section-title">이번 주의 작은 목표</h2><p class="section-sub">내 속도대로 채워 가는 중</p></div><span style="font-size:20px" aria-hidden="true">🌼</span></div>
+          <p class="side-note" style="margin-top:4px">완벽한 한 주보다, 나에게 맞는 계획을 다시 세우는 게 더 중요해요. 직접 만든 일정의 XP는 하루 <b>60 XP</b>까지 쌓여요.</p>
+        </section>
+        <p class="side-note">LearningX 연동은 학교의 API·CORS 설정에 따라 연결되지 않을 수 있어요. 연결이 안 되면 ‘데모로 둘러보기’로 기능을 확인할 수 있어요.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 학습 미션 -->
+  <section class="view" id="view-missions" role="tabpanel">
+    <div class="card rf-page">
+      <div class="eyebrow">SMALL STEPS, BIG GROWTH</div>
+      <h2 class="rf-heading">과제를 작은 미션으로 🌿</h2>
+      <p class="rf-sub">과제를 등록하면 5단계 미션으로 나눠 드려요. 단계마다 +10 XP, 다섯 단계를 모두 마치면 +20 XP 보너스! 앱의 미션 완료는 LearningX 제출과는 별개예요.</p>
+      <div class="rf-two">
+        <div class="rf-panel">
+          <h3>📚 과제 등록</h3>
+          <form class="rf-form" id="rfMissionForm">
+            <label class="sr-only" for="rfAssignmentTitle">과제 제목</label><input class="rf-input" id="rfAssignmentTitle" placeholder="과제 제목 (예: AI 윤리 보고서)" maxlength="80" required>
+            <label class="sr-only" for="rfAssignmentDue">마감일</label><input class="rf-input" id="rfAssignmentDue" type="date" required>
+            <label class="sr-only" for="rfAssignmentDesc">과제 안내문</label><textarea class="rf-textarea" id="rfAssignmentDesc" maxlength="1000" placeholder="과제 안내문 또는 학습 목표 (선택)"></textarea>
+            <label class="sr-only" for="rfAssignmentUrl">원문 링크</label><input class="rf-input" id="rfAssignmentUrl" type="url" placeholder="LearningX 원문 링크 https://… (선택)">
+            <button type="submit" class="rf-primary">5단계 학습 미션 만들기</button>
+          </form>
+          <p class="rf-note">모든 과제에 같은 5단계 기본 템플릿을 사용합니다. 과제 내용에 맞춘 AI 단계 생성은 후속 개발 범위입니다.</p>
+        </div>
+        <div class="rf-panel"><h3>🌱 내 학습 미션</h3><div id="rfMissionList"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 문제 교환 -->
+  <section class="view" id="view-friends" role="tabpanel">
+    <div class="card rf-page">
+      <div class="eyebrow">LEARN BETTER TOGETHER</div>
+      <h2 class="rf-heading">친구와 문제 교환하기 💌</h2>
+      <p class="rf-sub">학습한 내용을 문제로 만들고 풀어 보세요. 처음 맞힌 문제는 +10 XP! 지금 버전은 이 브라우저에만 저장되며, 친구에게는 ‘문제 복사’로 전달할 수 있어요.</p>
+      <div class="rf-two">
+        <div class="rf-panel">
+          <h3>✏️ 연습문제 만들기</h3>
+          <form class="rf-form" id="rfQuizForm">
+            <label class="sr-only" for="rfQuizTopic">학습 범위</label><input class="rf-input" id="rfQuizTopic" placeholder="학습 범위 / 강의 이름" required maxlength="80">
+            <label class="sr-only" for="rfQuizQuestion">질문</label><textarea class="rf-textarea" id="rfQuizQuestion" placeholder="객관식 질문을 작성해 주세요" required maxlength="500"></textarea>
+            <label class="sr-only" for="rfQuizOptions">보기</label><input class="rf-input" id="rfQuizOptions" placeholder="보기 4개를 | 로 구분 (예: A|B|C|D)" required maxlength="400">
+            <label class="sr-only" for="rfQuizAnswer">정답 번호</label><select class="rf-select" id="rfQuizAnswer"><option value="0">정답: 1번</option><option value="1">정답: 2번</option><option value="2">정답: 3번</option><option value="3">정답: 4번</option></select>
+            <label class="sr-only" for="rfQuizExplanation">해설</label><textarea class="rf-textarea" id="rfQuizExplanation" placeholder="정답 해설 (필수)" required maxlength="800"></textarea>
+            <button class="rf-primary" type="submit">검토 완료 후 문제 등록</button>
+          </form>
+          <p class="rf-note">AI 문제 생성은 아직 연결되지 않았어요. 작성자가 문제와 해설을 직접 작성·검토합니다.</p>
+        </div>
+        <div class="rf-panel"><h3>📬 나의 문제함 <span id="rfQuizCount"></span></h3><div id="rfQuizList"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-collection" role="tabpanel">
+    <div class="card collection-view">
+      <div class="eyebrow">GARDEN COLLECTION</div>
+      <h2>수집 도감</h2>
+      <p>작은 실천이 쌓이면 새로운 친구와 장식이 열려요. 획득한 아이템을 눌러 감자에게 적용할 수 있어요.</p>
+      <div class="collection-full" id="collectionFull"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-history" role="tabpanel">
+    <div class="card history-view">
+      <div class="eyebrow">GROWING TOGETHER</div>
+      <h2>성장 기록</h2>
+      <div id="historyList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 일정 추가 -->
+<div class="modal-backdrop" id="taskModal">
+  <form class="modal" id="taskForm" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-head"><div><h2 id="taskModalTitle">새 일정 만들기</h2><p class="modal-desc">오늘의 작은 계획을 정원에 심어 보세요.</p></div><button class="close-btn" type="button" data-close="taskModal" aria-label="닫기">×</button></div>
+    <div class="field"><label for="taskTitle">일정 이름</label><input id="taskTitle" required maxlength="70" placeholder="예: 생성형 AI 강의 듣기"></div>
+    <div class="field-row">
+      <div class="field"><label for="taskDate">날짜</label><input id="taskDate" type="date" required></div>
+      <div class="field"><label for="taskTime">시간 (선택)</label><input id="taskTime" type="time"></div>
+    </div>
+    <div class="field"><label for="taskType">종류</label><select id="taskType"><option value="study">공부</option><option value="class">수업·출석</option><option value="assignment">과제</option><option value="life">생활·운동</option><option value="lecture">강의</option></select></div>
+    <div class="modal-actions"><button class="btn secondary" type="button" data-close="taskModal">취소</button><button class="btn primary" type="submit">일정 저장</button></div>
+  </form>
+</div>
+
+<!-- LearningX 연결 -->
+<div class="modal-backdrop" id="lmsModal">
+  <form class="modal" id="lmsForm" role="dialog" aria-modal="true" aria-labelledby="lmsModalTitle">
+    <div class="modal-head"><div><h2 id="lmsModalTitle">LearningX 연결</h2><p class="modal-desc">학교 LearningX(Canvas) 주소와 개인 액세스 토큰으로 수업 일정·과제·학습 완료 정보를 불러옵니다.</p></div><button class="close-btn" type="button" data-close="lmsModal" aria-label="닫기">×</button></div>
+    <div class="field"><label for="lmsUrl">LearningX / Canvas 주소</label><input id="lmsUrl" type="url" inputmode="url" placeholder="https://canvas.skku.edu" autocomplete="url"><span class="help">학교 LMS의 기본 주소만 입력하세요. /api/v1 경로는 자동으로 붙습니다.</span></div>
+    <div class="field"><label for="lmsToken">액세스 토큰</label><input id="lmsToken" type="password" placeholder="토큰을 붙여 넣으세요" autocomplete="off" spellcheck="false"><span class="help">토큰은 저장하지 않습니다. 연결이 끝나면 입력란을 비우고, 새로고침하면 다시 입력해야 합니다.</span></div>
+    <div class="security-note"><b>⚠️ 본인 테스트용 연결입니다</b><br>개인 액세스 토큰은 내 LMS 계정 전체(성적·메시지 포함)에 접근할 수 있어요. 믿을 수 있는 페이지에서만 입력하고, 테스트가 끝나면 LMS 설정에서 토큰을 삭제하세요. 여러 학생이 쓰는 정식 서비스라면 토큰 입력 대신 학교가 승인한 OAuth 연결과 중계 서버가 필요합니다.</div>
+    <div class="help">첫 연결 때 이미 제출한 과제는 기록만 하고 XP는 주지 않아요. 그 이후 새로 제출·완료한 항목만 XP가 쌓여요. 마감일이 없는 과제는 캘린더에 넣지 않아요.</div>
+    <div class="form-msg" id="lmsMessage" aria-live="polite"></div>
+    <div class="modal-actions"><button class="btn secondary" type="button" id="demoBtn">데모로 둘러보기</button><button class="btn primary" type="submit" id="connectBtn">연결하고 동기화</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ───────── 0. 작은 도구 함수 ───────── */
+  var $ = function(s, root){ return (root||document).querySelector(s); };
+  var $$ = function(s, root){ return Array.prototype.slice.call((root||document).querySelectorAll(s)); };
+  function escapeHtml(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+  function safeHttpsUrl(u){ try{ var x=new URL(u); return x.protocol==="https:"?x.href:""; }catch(e){ return ""; } }
+  function localYmd(d){ var x=new Date(d.getTime()-d.getTimezoneOffset()*60000); return x.toISOString().slice(0,10); }
+  function todayYmd(){ return localYmd(new Date()); }
+  function atMidnight(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+  function mondayOf(d){ var x=atMidnight(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+  function shiftDay(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function ymdToDate(s){ return new Date(s+"T00:00:00"); }
+  function daysBetween(a,b){ return Math.round((ymdToDate(b)-ymdToDate(a))/86400000); }
+  function fmtDate(d){ return (d.getMonth()+1)+"월 "+d.getDate()+"일"; }
+  function uid(prefix){ return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7); }
+
+  var toastTimer;
+  function showToast(msg){ var el=$("#toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove("show"); },2400); }
+
+  /* ───────── 1. 상수 ───────── */
+  var STORE_KEY="routinefarm-v1", OLD_LEARNING_KEY="routinefarm-learning-v1", LMS_URL_KEY="routinefarm-lms-url";
+  var DAY_NAMES=["월","화","수","목","금","토","일"];
+  var TYPE_LABEL={study:"공부",class:"수업·출석",assignment:"과제",life:"생활",lecture:"강의"};
+  var XP_VALUE={study:15,class:15,assignment:35,life:15,lecture:20};
+  var MANUAL_DAILY_CAP=60;      // 직접 만든 일정으로 하루에 얻을 수 있는 최대 XP
+  var MISSION_STEP_XP=10, MISSION_BONUS_XP=20, QUIZ_XP=10;
+  var COMEBACK_DAYS=3;          // 이 일수 이상 접속하지 않았다가 돌아오면 '장기간 미접속'
+  var REWARDS=[
+    {id:"seed",name:"첫 새싹",icon:"🌱",at:0,kind:"칭호"},
+    {id:"bell",name:"작은 방울",icon:"🔔",at:30,kind:"소품"},
+    {id:"mushroom",name:"버섯 의자",icon:"🍄",at:60,kind:"가구"},
+    {id:"flower",name:"민들레 화관",icon:"🌼",at:100,kind:"모자"},
+    {id:"cloud",name:"구름 배경",icon:"☁️",at:150,kind:"배경"},
+    {id:"book",name:"요정의 책",icon:"📚",at:210,kind:"소품"},
+    {id:"crown",name:"잎사귀 왕관",icon:"👑",at:280,kind:"모자"},
+    {id:"pond",name:"달빛 연못",icon:"🪷",at:360,kind:"배경"},
+    {id:"star",name:"별빛 안경",icon:"🤓",at:450,kind:"꾸미기"},
+    {id:"fox",name:"숲속 여우 친구",icon:"🦊",at:560,kind:"친구"},
+    {id:"lantern",name:"반딧불 랜턴",icon:"🏮",at:680,kind:"소품"},
+    {id:"rainbow",name:"무지개 정원",icon:"🌈",at:820,kind:"배경"}
+  ];
+  var MISSION_STEPS=["요구사항과 제출 조건 확인","자료 읽고 핵심 개념 정리","목차와 진행 계획 작성","나만의 초안 작성","검토 후 LearningX 제출 직접 확인"];
+
+  /* ───────── 2. 응원문구 라이브러리 (상황별 분류) ─────────
+     각 상황(category)마다: 아이콘, 이름, 기본 캐릭터 애니메이션, 문구 목록
+     첫 번째 문구는 팀 기획안 원문, 나머지는 추가 생성 문구 */
+  var CHEER_LIBRARY={
+    start:{icon:"🌱",label:"학습 시작 전",anim:"idle",lines:[
+      "준비됐어? 나랑 같이 시작하자!",
+      "오늘 첫 씨앗, 우리 같이 심어 볼까?",
+      "아주 작은 일 하나부터! 나 벌써 두근두근해",
+      "물 한 모금 마시고, 첫 할 일부터 가 보자!"
+    ]},
+    progress:{icon:"🐣",label:"미션 진행 중",anim:"study",lines:[
+      "너의 노력 덕분에 내가 쑥쑥 자라고 있어!",
+      "한 칸씩 채워지는 거 보여? 나 지금 키 컸어!",
+      "좋아, 이 속도 그대로! 거의 다 왔어",
+      "잠깐 숨 고르고, 다음 미션도 같이 가자!"
+    ]},
+    complete:{icon:"🌻",label:"미션 완료",anim:"cheer",lines:[
+      "해냈다! 오늘도 성장 완료!",
+      "약속을 지킨 너 덕분에 새 잎이 하나 더 났어!",
+      "오늘의 수확 끝! 이제 푹 쉬어도 돼",
+      "완료 도장 쾅! 내일의 너도 기대할게"
+    ]},
+    incomplete:{icon:"🍀",label:"미션 미완료",anim:"sad",lines:[
+      "오늘은 잠깐 쉬어가는 날인가 봐!",
+      "괜찮아, 내일 다시 물 주면 금방 살아나!",
+      "못 한 건 내일로 옮겨 두자. 나는 기다릴게",
+      "5분짜리 작은 일 하나만 골라 볼까?"
+    ]},
+    comeback:{icon:"🪴",label:"오랜만이야",anim:"water",lines:[
+      "우리 농장에 다시 햇살이 들어왔네!",
+      "보고 싶었어! 오늘은 가볍게 하나만 해 볼까?",
+      "흙이 조금 말랐지만, 다시 물 주면 금방 자라!",
+      "다시 와 줘서 고마워. 천천히 같이 가자"
+    ]}
+  };
+
+  /* 캐릭터 애니메이션 파일과 대체 텍스트 */
+  var PET_ANIMS={
+    idle:"감자 캐릭터가 편안하게 서 있어요", cheer:"감자 캐릭터 주변에 반짝이가 빛나요",
+    study:"감자 캐릭터가 집중하고 있어요", sad:"감자 캐릭터가 조금 시무룩해요",
+    water:"감자 캐릭터가 물을 맞으며 다시 기운을 차려요", tired:"감자 캐릭터가 졸려서 꾸벅꾸벅해요",
+    exp:"감자 캐릭터가 경험치를 얻었어요", levelup:"감자 캐릭터가 레벨 업했어요",
+    mission:"감자 캐릭터가 미션 완료를 축하해요", correct:"감자 캐릭터가 정답을 축하해요",
+    wrong:"감자 캐릭터가 갸우뚱해요", pet:"감자 캐릭터가 하트를 날려요",
+    poke:"감자 캐릭터가 깜짝 놀랐어요", play:"감자 캐릭터가 신나 해요", talk:"감자 캐릭터가 말을 걸어요"
+  };
+  var REDUCED_MOTION=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ───────── 3. 상태(저장 데이터) ───────── */
+  function demoTasks(){
+    var mon=mondayOf(new Date());
+    return [
+      {id:"demo-1",title:"생성형 AI 강의 듣기",date:localYmd(shiftDay(mon,0)),time:"10:00",type:"lecture",done:false,source:"demo",course:"AI 기초"},
+      {id:"demo-2",title:"팀 프로젝트 아이디어 정리",date:localYmd(shiftDay(mon,1)),time:"14:00",type:"study",done:false,source:"demo"},
+      {id:"demo-3",title:"과제 초안 제출",date:localYmd(shiftDay(mon,2)),time:"23:59",type:"assignment",done:false,source:"demo",course:"교양 글쓰기"},
+      {id:"demo-4",title:"저녁 산책",date:localYmd(shiftDay(mon,3)),time:"19:00",type:"life",done:false,source:"demo"},
+      {id:"demo-5",title:"주간 회고하기",date:localYmd(shiftDay(mon,5)),time:"11:00",type:"study",done:false,source:"demo"}
+    ];
+  }
+  function defaultState(){
+    return {version:2,xp:0,tasks:demoTasks(),ledger:{},history:[],unlocked:["seed"],equipped:"seed",
+      nickname:"",crop:"potato",missions:[],quizzes:[],manualXp:{},lastVisit:"",lxSynced:false};
+  }
+  function asArray(v){ return Array.isArray(v)?v:[]; }
+  function loadState(){
+    var s=null;
+    try{ s=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); }catch(e){ s=null; }
+    if(!s||typeof s!=="object") s=defaultState();
+    // 이전 버전에서 따로 저장하던 로그인·미션·문제 데이터를 합침
+    try{
+      var old=JSON.parse(localStorage.getItem(OLD_LEARNING_KEY)||"null");
+      if(old&&typeof old==="object"&&!s.migratedLearning){
+        s.nickname=s.nickname||old.nickname||"";
+        s.missions=asArray(s.missions).concat(asArray(old.missions));
+        s.quizzes=asArray(s.quizzes).concat(asArray(old.quizzes));
+      }
+    }catch(e){}
+    s.migratedLearning=true;
+    var xp=Number(s.xp); s.xp=isFinite(xp)&&xp>0?Math.floor(xp):0;
+    s.tasks=asArray(s.tasks).filter(function(t){ return t&&t.id&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date); });
+    s.ledger=s.ledger&&typeof s.ledger==="object"?s.ledger:{};
+    s.history=asArray(s.history).slice(0,200);
+    s.unlocked=asArray(s.unlocked); if(s.unlocked.indexOf("seed")<0) s.unlocked.unshift("seed");
+    s.missions=asArray(s.missions).filter(function(m){ return m&&m.title; }).map(function(m){
+      m.id=m.id||uid("m"); m.steps=asArray(m.steps).length?m.steps:MISSION_STEPS.map(function(t){return {title:t,done:false};}); return m; });
+    s.quizzes=asArray(s.quizzes).filter(function(q){ return q&&q.question&&asArray(q.options).length===4; }).map(function(q){ q.id=q.id||uid("q"); return q; });
+    s.manualXp=s.manualXp&&typeof s.manualXp==="object"?s.manualXp:{};
+    s.crop="potato";
+    delete s.connected; delete s.weekStart; delete s.selectedDate; delete s.courseNames;
+    return s;
+  }
+  var state=loadState();
+  function persist(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(state)); }catch(e){ showToast("저장 공간이 부족하거나 차단돼 기록을 저장하지 못했어요."); } }
+
+  // 화면 상태: 저장하지 않고 항상 '이번 주·오늘'에서 시작
+  var weekStart=mondayOf(new Date());
+  var selectedDate=todayYmd();
+  var lmsConnected=false;
+
+  // 장기간 미접속 판정
+  var comebackActive=false;
+  (function(){
+    var t=todayYmd();
+    if(state.lastVisit&&/^\d{4}-\d{2}-\d{2}$/.test(state.lastVisit)&&daysBetween(state.lastVisit,t)>=COMEBACK_DAYS) comebackActive=true;
+    state.lastVisit=t;
+    // 2주 넘은 XP 한도 기록 정리
+    Object.keys(state.manualXp).forEach(function(d){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||daysBetween(d,t)>14) delete state.manualXp[d]; });
+    persist();
+  })();
+
+  /* ───────── 4. 레벨·XP ───────── */
+  function xpToLevel(xp){ return Math.floor(xp/100)+1; }
+  function levelName(l){ return ["","새싹 감자","꼬마 감자","햇살 감자","씩씩한 감자","정원 마스터 감자"][Math.min(l,5)]; }
+  var pendingLevelUp=false;
+
+  /* 공용 XP 지급 함수: 같은 key로는 한 번만 지급(ledger) */
+  function award(key,amount,title){
+    if(state.ledger[key]) return 0;
+    state.ledger[key]=true;
+    amount=Math.max(0,Math.floor(amount||0));
+    if(!amount) return 0;
+    var before=xpToLevel(state.xp);
+    state.xp+=amount;
+    state.history.unshift({title:title,xp:amount,date:todayYmd()});
+    if(state.history.length>200) state.history.length=200;
+    var newly=REWARDS.filter(function(r){ return state.xp>=r.at&&state.unlocked.indexOf(r.id)<0; });
+    newly.forEach(function(r){ state.unlocked.push(r.id); });
+    if(newly.length) setTimeout(function(){ showToast("새 보상 획득! "+newly[0].icon+" "+newly[0].name+(newly.length>1?" 외 "+(newly.length-1)+"개":"")); },1300);
+    if(xpToLevel(state.xp)>before) pendingLevelUp=true;
+    comebackActive=false;
+    return amount;
+  }
+  /* 직접 만든 일정은 하루 XP 상한 적용 */
+  function manualAllowance(amount){
+    var d=todayYmd(), used=state.manualXp[d]||0, give=Math.max(0,Math.min(amount,MANUAL_DAILY_CAP-used));
+    state.manualXp[d]=used+give; return give;
+  }
+
+  /* ───────── 5. 캐릭터 & 응원 ───────── */
+  var petImg=$("#petImg"), reactTimer=null, reacting=false, currentCheerCat=null, lastLine={};
+
+  function setPet(name){
+    if(!PET_ANIMS[name]) name="idle";
+    if(petImg.dataset.anim===name) return;
+    petImg.dataset.anim=name;
+    petImg.src=REDUCED_MOTION?"assets/potato.png":"assets/character/"+name+".gif";
+    petImg.alt=PET_ANIMS[name];
+    petImg.classList.toggle("still",REDUCED_MOTION||name==="sad");   // 정지 이미지는 CSS로 살짝 흔들기
+  }
+  function isNight(){ var h=new Date().getHours(); return h>=23||h<5; }
+
+  /* 지금 상황을 판단해 라이브러리 카테고리를 고름 */
+  function countOverdue(){
+    var t=todayYmd(), weekAgo=localYmd(shiftDay(new Date(),-7));
+    var tasks=state.tasks.filter(function(x){ return !x.done&&x.date<t&&x.date>=weekAgo; }).length;
+    var missions=state.missions.filter(function(m){ return m.due<t&&m.steps.some(function(s){return !s.done;}); }).length;
+    return tasks+missions;
+  }
+  function activeMissions(){ return state.missions.filter(function(m){ var d=m.steps.filter(function(s){return s.done;}).length; return d>0&&d<m.steps.length; }).length; }
+  function doneTodayCount(){ var t=todayYmd(); return state.tasks.filter(function(x){ return x.date===t&&x.done; }).length; }
+  function situation(){
+    if(comebackActive) return "comeback";
+    var t=todayYmd(), todays=state.tasks.filter(function(x){ return x.date===t; });
+    var remaining=todays.filter(function(x){ return !x.done; }).length;
+    var activity=state.history.filter(function(h){ return h.date===t; }).length+doneTodayCount();
+    if(todays.length&&!remaining) return "complete";
+    if(!activity&&(countOverdue()>0||(remaining>0&&new Date().getHours()>=21))) return "incomplete";
+    if(activity>0||activeMissions()>0) return "progress";
+    return "start";
+  }
+  function baseAnim(){ var cat=situation(); if(cat!=="complete"&&isNight()) return "tired"; return CHEER_LIBRARY[cat].anim; }
+
+  /* 같은 문구가 연속으로 나오지 않게 무작위 선택 */
+  function pickLine(cat){
+    var lines=CHEER_LIBRARY[cat].lines, i;
+    do{ i=Math.floor(Math.random()*lines.length); }while(lines.length>1&&i===lastLine[cat]);
+    lastLine[cat]=i; return lines[i];
+  }
+  function showCheer(cat,force){
+    if(!CHEER_LIBRARY[cat]) cat="start";
+    if(!force&&cat===currentCheerCat) return;
+    currentCheerCat=cat;
+    var c=CHEER_LIBRARY[cat];
+    $("#cheerTag").textContent=c.icon+" "+c.label;
+    $("#cheerText").textContent=pickLine(cat);
+    $("#petMood").textContent=c.icon+" "+c.label;
+    var b=$("#cheerBubble"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  }
+  /* 이벤트 반응: 잠깐 다른 애니메이션을 보여 준 뒤 상황별 기본 모습으로 복귀 */
+  function react(anim,ms){
+    reacting=true; setPet(anim); clearTimeout(reactTimer);
+    reactTimer=setTimeout(function(){ reacting=false; setPet(baseAnim()); },ms||2700);
+  }
+  function floatXp(amount){
+    if(!amount) return;
+    var f=$("#xpFloat"); f.textContent="+"+amount+" XP"; f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
+  }
+  /* XP를 얻었을 때 공통 연출 */
+  function celebrate(gained,anim,cat){
+    if(pendingLevelUp){
+      pendingLevelUp=false; react("levelup",3000);
+      showToast("🎉 레벨 업! Lv."+xpToLevel(state.xp)+" "+levelName(xpToLevel(state.xp)));
+    }else if(gained){ react(anim||"exp",2700); }
+    else if(anim){ react(anim,2700); }
+    floatXp(gained);
+    if(cat) showCheer(cat,true);
+  }
+  function renderPet(){
+    var level=xpToLevel(state.xp);
+    petImg.style.setProperty("--grow",String(Math.min(1.42,1.18+.06*(level-1))));   // 레벨이 오를수록 조금씩 커짐 (GIF 여백을 감안한 배율)
+    $("#petName").textContent="감자 · Lv."+level;
+    if(!reacting) setPet(baseAnim());
+    showCheer(situation(),false);
+  }
+  $("#petBtn").addEventListener("click",function(){ react(Math.random()<.7?"pet":"poke",2700); showCheer(situation(),true); });
+  $("#petAgain").addEventListener("click",function(){ react("pet",2700); });
+  $("#cheerAgain").addEventListener("click",function(){ react("talk",2000); showCheer(currentCheerCat||situation(),true); });
+
+  /* ───────── 6. 홈 화면 렌더링 ───────── */
+  function weekTasks(){ var start=localYmd(weekStart),end=localYmd(shiftDay(weekStart,7)); return state.tasks.filter(function(t){ return t.date>=start&&t.date<end; }); }
+  function sortByTime(a,b){ return (a.time||"99:99").localeCompare(b.time||"99:99"); }
+  function taskXp(t){ return t.xpValue||XP_VALUE[t.type]||15; }
+
+  function renderHeader(){
+    var level=xpToLevel(state.xp), inLevel=state.xp%100;
+    $("#levelText").textContent="Lv. "+level+" "+levelName(level);
+    $("#xpText").textContent=inLevel+" / 100 XP";
+    $("#xpFill").style.width=inLevel+"%";
+    $("#collectionCount").textContent=state.unlocked.length+" / "+REWARDS.length+" 수집";
+    $("#syncLabel").textContent=lmsConnected?"LearningX 동기화됨":"LearningX 연결하기";
+    $("#syncLight").style.background=lmsConnected?"#5e9e62":"#f0b54f";
+    var eq=REWARDS.find(function(r){ return r.id===state.equipped; });
+    $("#petEquip").textContent=eq?eq.icon:"🌱";
+    $("#petEquip").setAttribute("aria-label",eq?eq.name+" 적용 중":"기본 모습");
+    $("#streakNum").textContent=doneTodayCount();
+    $("#rfProfileName").textContent=(state.nickname||"나")+"의 정원";
+    $("#activeMissionCount").textContent=activeMissions();
+  }
+  function renderWeek(){
+    var end=shiftDay(weekStart,6), t=todayYmd();
+    $("#weekLabel").textContent=weekStart.getFullYear()+"년 "+fmtDate(weekStart)+" — "+fmtDate(end);
+    var html="";
+    for(var i=0;i<7;i++){
+      var d=shiftDay(weekStart,i), ymd=localYmd(d);
+      var tasks=state.tasks.filter(function(x){ return x.date===ymd; }).sort(sortByTime);
+      html+='<div class="day'+(ymd===t?" today":"")+(ymd===selectedDate?" selected":"")+'">'
+        +'<button type="button" class="day-top" data-pick="'+ymd+'" aria-label="'+fmtDate(d)+' '+DAY_NAMES[i]+'요일, 일정 '+tasks.length+'개'+(ymd===selectedDate?" (선택됨)":"")+'"><span class="day-name">'+DAY_NAMES[i]+'</span><span class="day-num">'+d.getDate()+'</span></button>';
+      tasks.slice(0,4).forEach(function(x){
+        html+='<button type="button" class="task-chip type-'+escapeHtml(x.type)+(x.done?" done":"")+'" data-pick="'+ymd+'"><span class="task-time">'+(x.time?escapeHtml(x.time):"")+(x.time&&x.done?" · ":"")+(x.done?"완료":"")+'</span>'+escapeHtml(x.title)+'</button>';
+      });
+      if(tasks.length>4) html+='<div class="more-count">+'+(tasks.length-4)+'개 더</div>';
+      html+='<button type="button" class="add-small" data-add="'+ymd+'" aria-label="'+fmtDate(d)+'에 일정 추가">＋ 추가</button></div>';
+    }
+    $("#calendar").innerHTML=html;
+  }
+  function renderSelected(){
+    var d=ymdToDate(selectedDate);
+    $("#selectedDayTitle").textContent=(selectedDate===todayYmd()?"오늘":"선택한 날")+" 할 일 · "+fmtDate(d);
+    var arr=state.tasks.filter(function(t){ return t.date===selectedDate; }).sort(sortByTime);
+    if(!arr.length){ $("#todayList").innerHTML='<div class="empty">아직 일정이 없어요.<br>작은 계획을 하나 추가해 볼까요?</div>'; return; }
+    $("#todayList").innerHTML=arr.map(function(t){
+      var link=safeHttpsUrl(t.externalUrl||"");
+      return '<div class="today-task">'
+        +'<button type="button" class="check'+(t.done?" checked":"")+'" data-check="'+escapeHtml(t.id)+'" aria-pressed="'+(t.done?"true":"false")+'" aria-label="'+escapeHtml(t.title)+(t.done?" 완료 취소":" 완료 표시")+'">'+(t.done?"✓":"")+'</button>'
+        +'<div><div class="today-task-title'+(t.done?" done":"")+'">'+escapeHtml(t.title)+'</div>'
+        +'<div class="today-task-meta">'+(t.time?escapeHtml(t.time)+" · ":"")+escapeHtml(TYPE_LABEL[t.type]||"일정")+(t.course?" · "+escapeHtml(t.course):"")
+        +(t.source==="learningx"?" · LearningX":"")+(link?' · <a href="'+escapeHtml(link)+'" target="_blank" rel="noopener noreferrer">LMS에서 열기</a>':"")+'</div></div>'
+        +'<span class="xp-tag">'+(t.done?"완료":"+"+taskXp(t)+" XP")+'</span>'
+        +(t.source==="learningx"?'':'<button type="button" class="del-btn" data-del="'+escapeHtml(t.id)+'" aria-label="'+escapeHtml(t.title)+' 삭제">🗑</button>')
+        +'</div>';
+    }).join("");
+  }
+  function rewardButton(r,full){
+    var got=state.unlocked.indexOf(r.id)>=0, eq=state.equipped===r.id;
+    var cls="collect-item"+(got?"":" locked")+(eq?" equipped":"");
+    var label=r.name+(got?(eq?" · 적용 중":" · 눌러서 적용"):" · "+r.at+" XP에 해금");
+    return '<button type="button" class="'+cls+'" data-reward="'+r.id+'" aria-label="'+escapeHtml(label)+'"><span class="collect-icon" aria-hidden="true">'+r.icon+'</span><span class="collect-name">'+escapeHtml(r.name)+(full&&eq?" · 적용 중":"")+'</span>'
+      +(full?'<span class="unlock-at">'+(got?(eq?"감자에게 적용됨":"눌러서 적용하기"):r.at+" XP에 해금 · "+r.kind)+'</span>':"")
+      +(got?"":'<span class="lock-dot" aria-hidden="true">🔒</span>')+'</button>';
+  }
+  function renderCollection(){
+    $("#collectionMini").innerHTML=REWARDS.slice(0,8).map(function(r){ return rewardButton(r,false); }).join("");
+    $("#collectionFull").innerHTML=REWARDS.map(function(r){ return rewardButton(r,true); }).join("");
+  }
+  function renderProgress(){
+    var arr=weekTasks(), done=arr.filter(function(t){ return t.done; }).length;
+    $("#weekProgressText").textContent=done+" / "+arr.length;
+    $("#weekProgressFill").style.width=(arr.length?Math.round(done/arr.length*100):0)+"%";
+  }
+  function renderHistory(){
+    var items=state.history.slice(0,30);
+    $("#historyList").innerHTML=items.length?items.map(function(h){
+      return '<div class="history-row"><span>🌿 '+escapeHtml(h.title)+'<span class="history-date">'+escapeHtml(h.date||"")+'</span></span><b style="color:#7d6420;white-space:nowrap">+'+(Number(h.xp)||0)+' XP</b></div>';
+    }).join(""):'<div class="empty">아직 성장 기록이 없어요. 작은 실천부터 시작해 봐요!</div>';
+  }
+
+  /* ───────── 7. 학습 미션 ───────── */
+  function renderMissions(){
+    var list=$("#rfMissionList"), t=todayYmd();
+    if(!state.missions.length){ list.innerHTML='<p class="rf-note">등록된 미션이 없어요. 첫 과제를 심어 보세요!</p>'; return; }
+    list.innerHTML=state.missions.map(function(m){
+      var done=m.steps.filter(function(s){ return s.done; }).length, all=done===m.steps.length, link=safeHttpsUrl(m.url||"");
+      return '<div class="rf-question"><div class="rf-question-head"><strong>'+escapeHtml(m.title)+'</strong><button type="button" class="del-btn" data-mdel="'+escapeHtml(m.id)+'" aria-label="'+escapeHtml(m.title)+' 미션 삭제">🗑</button></div>'
+        +'<p class="rf-note" style="margin:4px 0 0">마감 '+escapeHtml(m.due)+' · '+done+'/'+m.steps.length+' 단계 '
+        +(all?'<span class="badge-done">완료</span>':(m.due<t?'<span class="badge-late">마감 지남</span>':''))
+        +(link?' · <a href="'+escapeHtml(link)+'" target="_blank" rel="noopener noreferrer">과제 원문</a>':'')+'</p>'
+        +(m.desc?'<p class="mission-desc">'+escapeHtml(m.desc)+'</p>':'')
+        +'<div class="rf-progress" aria-hidden="true"><div style="width:'+Math.round(done/m.steps.length*100)+'%"></div></div>'
+        +m.steps.map(function(st,j){
+          var id="step-"+escapeHtml(m.id)+"-"+j;
+          return '<div class="rf-step"><input type="checkbox" id="'+id+'" data-mid="'+escapeHtml(m.id)+'" data-si="'+j+'"'+(st.done?" checked":"")+'><label for="'+id+'">'+escapeHtml(st.title)+'</label></div>';
+        }).join("")+'</div>';
+    }).join("");
+  }
+  $("#rfMissionForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var title=$("#rfAssignmentTitle").value.trim(), due=$("#rfAssignmentDue").value, desc=$("#rfAssignmentDesc").value.trim(), url=$("#rfAssignmentUrl").value.trim();
+    if(!title||!/^\d{4}-\d{2}-\d{2}$/.test(due)){ showToast("과제 제목과 마감일을 입력해 주세요."); return; }
+    if(url&&!safeHttpsUrl(url)){ showToast("원문 링크는 https:// 로 시작하는 주소만 넣을 수 있어요."); return; }
+    state.missions.unshift({id:uid("m"),title:title,due:due,desc:desc,url:url,steps:MISSION_STEPS.map(function(t){ return {title:t,done:false}; })});
+    persist(); e.target.reset(); render(); showToast("새 과제를 5개의 미션으로 나눴어요!");
+    showCheer("start",true);
+  });
+  $("#rfMissionList").addEventListener("change",function(e){
+    var el=e.target; if(el.type!=="checkbox") return;
+    var m=state.missions.find(function(x){ return x.id===el.dataset.mid; }), j=Number(el.dataset.si), step=m&&m.steps[j];
+    if(!step) return;
+    step.done=el.checked;
+    var gained=0, allDone=m.steps.every(function(s){ return s.done; });
+    if(step.done){
+      gained+=award("mission-"+m.id+"-"+j,MISSION_STEP_XP,m.title+" · "+step.title);
+      if(allDone) gained+=award("mission-"+m.id+"-all",MISSION_BONUS_XP,m.title+" 미션 완료 보너스");
+    }
+    persist(); render();
+    if(step.done&&allDone){ celebrate(gained,"mission","complete"); showToast(gained?"미션 완료! +"+gained+" XP 🌻":"미션을 모두 완료했어요 🌻"); }
+    else if(step.done){ celebrate(gained,gained?"exp":"study","progress"); showToast(gained?"작은 실천 완료! +"+gained+" XP 🌿":"미션 진행 상태를 바꿨어요"); }
+    else { showCheer(situation(),true); showToast("체크를 해제했어요. 이미 받은 XP는 유지돼요."); }
+  });
+  $("#rfMissionList").addEventListener("click",function(e){
+    var b=e.target.closest("[data-mdel]"); if(!b) return;
+    var m=state.missions.find(function(x){ return x.id===b.dataset.mdel; }); if(!m) return;
+    if(!confirm("‘"+m.title+"’ 미션을 삭제할까요? 받은 XP는 유지돼요.")) return;
+    state.missions=state.missions.filter(function(x){ return x.id!==m.id; }); persist(); render(); showToast("미션을 삭제했어요.");
+  });
+
+  /* ───────── 8. 문제 교환 ───────── */
+  function renderQuizzes(){
+    var list=$("#rfQuizList");
+    $("#rfQuizCount").textContent="("+state.quizzes.length+")";
+    if(!state.quizzes.length){ list.innerHTML='<p class="rf-note">아직 만든 문제가 없어요.</p>'; return; }
+    list.innerHTML=state.quizzes.map(function(q){
+      var qid=escapeHtml(q.id), solved=!!state.ledger["quiz-"+q.id];
+      return '<div class="rf-question"><div class="rf-question-head"><div class="rf-note">작성자 검토 완료 · '+escapeHtml(q.topic)+(solved?' <span class="badge-done">맞힘</span>':'')+'</div><button type="button" class="del-btn" data-qdel="'+qid+'" aria-label="문제 삭제">🗑</button></div>'
+        +'<b>'+escapeHtml(q.question)+'</b>'
+        +'<fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">보기</legend>'+q.options.map(function(op,j){
+          var id="opt-"+qid+"-"+j;
+          return '<div class="rf-option"><input type="radio" id="'+id+'" name="ans-'+qid+'" value="'+j+'"><label for="'+id+'">'+(j+1)+'. '+escapeHtml(op)+'</label></div>';
+        }).join("")+'</fieldset>'
+        +'<div class="rf-actions" style="margin-top:12px"><button type="button" class="rf-soft" data-solve="'+qid+'">정답 확인</button><button type="button" class="rf-soft" data-copy="'+qid+'">문제 복사</button></div>'
+        +'<div class="rf-note" data-result="'+qid+'" aria-live="polite"></div></div>';
+    }).join("");
+  }
+  $("#rfQuizForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var options=$("#rfQuizOptions").value.split("|").map(function(s){ return s.trim(); });
+    var topic=$("#rfQuizTopic").value.trim(), question=$("#rfQuizQuestion").value.trim(), explanation=$("#rfQuizExplanation").value.trim();
+    if(!topic||!question||!explanation){ showToast("학습 범위, 질문, 해설을 모두 입력해 주세요."); return; }
+    if(options.length!==4||options.some(function(x){ return !x; })){ showToast("보기 4개를 | 로 구분해 입력해 주세요."); return; }
+    state.quizzes.unshift({id:uid("q"),topic:topic,question:question,options:options,answer:Number($("#rfQuizAnswer").value)||0,explanation:explanation});
+    persist(); e.target.reset(); renderQuizzes(); showToast("검토한 문제가 등록됐어요!");
+  });
+  $("#rfQuizList").addEventListener("click",function(e){
+    var btn=e.target.closest("button"); if(!btn) return;
+    var id=btn.dataset.solve||btn.dataset.copy||btn.dataset.qdel;
+    var q=state.quizzes.find(function(x){ return x.id===id; }); if(!q) return;
+    if(btn.dataset.qdel){
+      if(!confirm("이 문제를 삭제할까요?")) return;
+      state.quizzes=state.quizzes.filter(function(x){ return x.id!==q.id; }); persist(); renderQuizzes(); return;
+    }
+    if(btn.dataset.solve){
+      var card=btn.closest(".rf-question"), picked=card.querySelector("input[type=radio]:checked"), result=card.querySelector("[data-result]");
+      if(!picked){ result.textContent="먼저 답을 선택해 주세요."; return; }
+      if(Number(picked.value)===q.answer){
+        var gained=award("quiz-"+q.id,QUIZ_XP,"문제 풀이 정답 · "+q.topic);
+        persist(); render();
+        // 다시 그려진 목록에서 결과 칸을 새로 찾아 표시
+        var fresh=$("#rfQuizList").querySelector('[data-result="'+q.id+'"]');
+        if(fresh) fresh.textContent="정답이에요! 🌟 "+(gained?"+"+gained+" XP · ":"")+"해설: "+q.explanation;
+        celebrate(gained,"correct",null);
+      }else{
+        result.textContent="아쉬워요. 정답은 "+(q.answer+1)+"번 · 해설: "+q.explanation;
+        react("wrong",2700);
+      }
+      return;
+    }
+    if(btn.dataset.copy){
+      var text=[q.topic,q.question].concat(q.options.map(function(v,j){ return (j+1)+". "+v; })).join("\n");
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ showToast("문제를 복사했어요! 친구에게 붙여 넣어 보세요."); },function(){ showToast("브라우저의 복사 권한을 확인해 주세요."); });
+      else showToast("이 브라우저에서는 복사를 지원하지 않아요.");
+    }
+  });
+
+  /* ───────── 9. 전체 렌더링 ───────── */
+  function render(){ renderHeader(); renderWeek(); renderSelected(); renderCollection(); renderProgress(); renderHistory(); renderMissions(); renderQuizzes(); renderPet(); }
+
+  /* ───────── 10. 이벤트: 캘린더·일정 ───────── */
+  // 이벤트 위임: 다시 그릴 때마다 리스너를 새로 달지 않아도 됨
+  $("#calendar").addEventListener("click",function(e){
+    var add=e.target.closest("[data-add]"); if(add){ openTaskForm(add.dataset.add); return; }
+    var pick=e.target.closest("[data-pick]"); if(pick){ selectedDate=pick.dataset.pick; render(); }
+  });
+  $("#todayList").addEventListener("click",function(e){
+    var chk=e.target.closest("[data-check]");
+    if(chk){ var t=state.tasks.find(function(x){ return x.id===chk.dataset.check; }); if(t) setDone(t,!t.done); return; }
+    var del=e.target.closest("[data-del]");
+    if(del){
+      var task=state.tasks.find(function(x){ return x.id===del.dataset.del; }); if(!task) return;
+      if(!confirm("‘"+task.title+"’ 일정을 삭제할까요? 받은 XP는 유지돼요.")) return;
+      state.tasks=state.tasks.filter(function(x){ return x.id!==task.id; }); persist(); render(); showToast("일정을 삭제했어요.");
+    }
+  });
+  function setDone(task,done){
+    task.done=done;
+    if(!done){ persist(); render(); showCheer(situation(),true); showToast("완료 체크를 해제했어요. 이미 받은 XP는 유지돼요."); return; }
+    var gained=0, capped=false;
+    if(!state.ledger[task.id]){
+      var amount=taskXp(task);
+      if(task.source!=="learningx"){ var allowed=manualAllowance(amount); capped=allowed<amount; amount=allowed; }
+      gained=award(task.id,amount,task.title+" 완료");
+    }
+    persist(); render();
+    var t=todayYmd(), todays=state.tasks.filter(function(x){ return x.date===t; }), allToday=todays.length&&todays.every(function(x){ return x.done; });
+    celebrate(gained,allToday?"mission":(gained?"exp":"cheer"),"complete");
+    if(gained) showToast("+"+gained+" XP · 잘했어요!"+(capped?" (오늘 직접 만든 일정 XP 한도에 도달)":""));
+    else if(capped) showToast("완료! 오늘 직접 만든 일정 XP 한도("+MANUAL_DAILY_CAP+" XP)를 다 채웠어요.");
+    else showToast("완료 상태로 바꿨어요.");
+  }
+  $("#collectionMini").addEventListener("click",onReward);
+  $("#collectionFull").addEventListener("click",onReward);
+  function onReward(e){
+    var b=e.target.closest("[data-reward]"); if(!b) return;
+    var r=REWARDS.find(function(x){ return x.id===b.dataset.reward; }); if(!r) return;
+    if(state.unlocked.indexOf(r.id)<0){ showToast(r.at+" XP에서 만날 수 있어요!"); return; }
+    state.equipped=r.id; persist(); render(); react("play",2700); showToast(r.icon+" "+r.name+" 적용!");
+  }
+
+  function openTaskForm(date){
+    $("#taskDate").value=date||selectedDate||todayYmd(); $("#taskTime").value=""; $("#taskTitle").value="";
+    openModal("taskModal","#taskTitle");
+  }
+  $("#taskForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var t={id:uid("manual"),title:$("#taskTitle").value.trim(),date:$("#taskDate").value,time:$("#taskTime").value,type:$("#taskType").value,done:false,source:"manual"};
+    if(!t.title||!/^\d{4}-\d{2}-\d{2}$/.test(t.date)){ showToast("일정 이름과 날짜를 입력해 주세요."); return; }
+    if(!TYPE_LABEL[t.type]) t.type="study";
+    state.tasks.push(t); selectedDate=t.date;
+    var monday=mondayOf(ymdToDate(t.date)); if(localYmd(monday)!==localYmd(weekStart)) weekStart=monday;
+    persist(); closeModal("taskModal"); render(); showToast("일정이 정원에 추가됐어요.");
+  });
+  $("#addTaskBtn").addEventListener("click",function(){ openTaskForm(selectedDate); });
+  $("#prevWeek").addEventListener("click",function(){ weekStart=shiftDay(weekStart,-7); render(); });
+  $("#nextWeek").addEventListener("click",function(){ weekStart=shiftDay(weekStart,7); render(); });
+  $("#thisWeek").addEventListener("click",function(){ weekStart=mondayOf(new Date()); selectedDate=todayYmd(); render(); });
+
+  /* ───────── 11. 탭 ───────── */
+  function setView(name){
+    $$(".tab").forEach(function(t){ t.setAttribute("aria-selected",String(t.dataset.view===name)); });
+    $$(".view").forEach(function(v){ v.classList.toggle("active",v.id==="view-"+name); });
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  $$(".tab").forEach(function(tab){ tab.addEventListener("click",function(){ setView(tab.dataset.view); }); });
+  $$("[data-go]").forEach(function(b){ b.addEventListener("click",function(){ setView(b.dataset.go); }); });
+
+  /* ───────── 12. 모달 (Esc 닫기 + 포커스 유지) ───────── */
+  var lastFocus=null;
+  function openModal(id,focusSel){ lastFocus=document.activeElement; $("#"+id).classList.add("show"); setTimeout(function(){ var f=focusSel&&$(focusSel); if(f) f.focus(); },30); }
+  function closeModal(id){ $("#"+id).classList.remove("show"); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  $$("[data-close]").forEach(function(b){ b.addEventListener("click",function(){ closeModal(b.dataset.close); }); });
+  $$(".modal-backdrop").forEach(function(m){ m.addEventListener("click",function(e){ if(e.target===m) closeModal(m.id); }); });
+  document.addEventListener("keydown",function(e){
+    var open=$(".modal-backdrop.show"); if(!open) return;
+    if(e.key==="Escape"){ closeModal(open.id); return; }
+    if(e.key==="Tab"){  // Tab 키가 창 밖으로 나가지 않게
+      var items=$$("button,input,select,textarea,a[href]",open).filter(function(x){ return !x.disabled&&x.offsetParent!==null; });
+      if(!items.length) return;
+      var first=items[0], last=items[items.length-1];
+      if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ───────── 13. 로그인 / 프로필 ───────── */
+  function entrance(){
+    var login=$("#rfLogin");
+    if(state.nickname){ login.hidden=true; }
+    else{ login.hidden=false; setTimeout(function(){ $("#rfNickname").focus(); },50); }
+  }
+  $("#rfLoginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("#rfNickname").value.trim().slice(0,20);
+    if(!name){ $("#rfLoginMsg").textContent="닉네임을 입력해 주세요."; $("#rfNickname").focus(); return; }
+    $("#rfLoginMsg").textContent="";
+    state.nickname=name; state.crop="potato"; persist(); entrance(); render();
+    showCheer(comebackActive?"comeback":"start",true);
+    showToast("환영해요, "+name+"님! 감자가 기다리고 있었어요 🥔");
+  });
+  $("#rfProfile").addEventListener("click",function(){
+    if(!confirm("닉네임을 바꿀까요? 학습 기록과 XP는 그대로 유지돼요.")) return;
+    $("#rfNickname").value=state.nickname||""; state.nickname=""; persist(); entrance();
+  });
+
+  /* ───────── 14. 데모 ───────── */
+  $("#demoBtn").addEventListener("click",function(){
+    closeModal("lmsModal");
+    var have=state.tasks.some(function(t){ return t.source==="demo"; });
+    if(!have){ state.tasks=state.tasks.concat(demoTasks()); persist(); }   // 기존 기록은 지우지 않고 데모 일정만 추가
+    weekStart=mondayOf(new Date()); selectedDate=todayYmd(); render();
+    showToast(have?"이미 데모 일정이 들어 있어요.":"이번 주에 데모 일정을 추가했어요.");
+  });
+
+  /* ───────── 15. LearningX(Canvas API) 연동 ───────── */
+  function apiUrl(base,path){ return base.replace(/\/+$/,"")+"/api/v1/"+path.replace(/^\/+/,""); }
+  function query(params){ var out=new URLSearchParams(); Object.keys(params).forEach(function(k){ var v=params[k]; (Array.isArray(v)?v:[v]).forEach(function(item){ out.append(k,String(item)); }); }); return out.toString(); }
+  function nextLink(header){
+    if(!header) return null;
+    var part=header.split(",").map(function(s){ return s.trim(); }).find(function(s){ return /rel="next"/.test(s); });
+    var m=part&&part.match(/<([^>]+)>/); return m?m[1]:null;
+  }
+  async function apiFetch(url,token){
+    var controller=new AbortController(), timer=setTimeout(function(){ controller.abort(); },18000);
+    try{
+      var res=await fetch(url,{method:"GET",headers:{Authorization:"Bearer "+token,Accept:"application/json"},mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal});
+      if(!res.ok){
+        var msg=res.status===401?"토큰이 만료됐거나 잘못됐어요.":res.status===403?"권한이 없거나, 요청이 너무 많아 LMS가 잠시 막았어요. 잠시 후 다시 시도해 주세요.":res.status===404?"주소가 잘못됐거나 이 LMS가 Canvas API를 제공하지 않아요.":"LMS 응답 오류 ("+res.status+")";
+        var err=new Error(msg); err.status=res.status; throw err;
+      }
+      return {data:await res.json(),next:nextLink(res.headers.get("Link"))};
+    }finally{ clearTimeout(timer); }
+  }
+  /* 여러 페이지로 나뉜 결과를 모두 읽기 (같은 LMS 주소일 때만, 최대 maxPages쪽) */
+  async function apiGetAll(base,token,path,maxPages){
+    var url=apiUrl(base,path), out=[], pages=0, origin=new URL(base).origin;
+    while(url&&pages<(maxPages||10)){
+      var r=await apiFetch(url,token);
+      if(!Array.isArray(r.data)) break;
+      out=out.concat(r.data); pages++;
+      url=r.next&&new URL(r.next).origin===origin?r.next:null;
+    }
+    return out;
+  }
+  /* 동시에 limit개씩만 요청 (LMS 요청 제한 대비) */
+  async function runPool(items,limit,fn){
+    var results=new Array(items.length), next=0;
+    async function worker(){ while(next<items.length){ var i=next++; try{ results[i]={ok:true,value:await fn(items[i])}; }catch(err){ results[i]={ok:false,error:err}; } } }
+    var workers=[]; for(var k=0;k<Math.min(limit,items.length);k++) workers.push(worker());
+    await Promise.all(workers); return results;
+  }
+  function dueDateParts(dateString){
+    var d=new Date(dateString); if(isNaN(d.getTime())) return null;
+    return {date:localYmd(d),time:d.getHours()===0&&d.getMinutes()===0?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+  }
+  async function syncLearningX(base,token){
+    var courses=await apiGetAll(base,token,"courses?"+query({"enrollment_state":"active","enrollment_type":"student","per_page":"50"}),4);
+    courses=courses.filter(function(c){ return c&&c.id; }).slice(0,40);
+    var firstSync=!state.lxSynced, fresh=[], failed=0, t=todayYmd();
+    var results=await runPool(courses,4,async function(course){
+      var cid=encodeURIComponent(course.id);
+      var assignments=await apiGetAll(base,token,"courses/"+cid+"/assignments?"+query({"include[]":"submission","per_page":"100"}),5);
+      var modules=await apiGetAll(base,token,"courses/"+cid+"/modules?"+query({"include[]":["items","content_details"],"per_page":"50"}),5).catch(function(){ return []; });
+      return {course:course,assignments:assignments,modules:modules};
+    });
+    results.forEach(function(r){
+      if(!r.ok){ failed++; return; }
+      var course=r.value.course, cname=course.name||"강좌";
+      r.value.assignments.forEach(function(a){
+        if(!a||!a.id||!a.due_at) return;                       // 마감일 없는 과제는 캘린더에 넣지 않음
+        var due=dueDateParts(a.due_at); if(!due) return;
+        var sub=a.submission||{};
+        var submitted=!!sub.submitted_at||["submitted","graded","pending_review","complete"].indexOf(sub.workflow_state)>=0;
+        fresh.push({id:"lx-assignment-"+course.id+"-"+a.id,title:a.name||"과제",date:due.date,time:due.time,type:"assignment",done:submitted,source:"learningx",course:cname,xpValue:35,externalUrl:a.html_url||""});
+      });
+      r.value.modules.forEach(function(mod){
+        asArray(mod&&mod.items).forEach(function(item){
+          if(!item||!item.completion_requirement||item.completion_requirement.completed!==true) return;
+          if(item.type==="Assignment"||item.type==="Quiz") return;
+          if(!/강의|lecture|동영상|영상|수업|week\s*\d|\d+주차/i.test(item.title||"")) return;
+          var id="lx-lesson-"+course.id+"-"+item.id, existing=state.tasks.find(function(x){ return x.id===id; });
+          if(existing){ fresh.push(Object.assign({},existing)); return; }
+          if(state.ledger[id]) return;                         // 예전에 이미 본 강의
+          if(firstSync){ state.ledger[id]=true; return; }        // 첫 연결: 과거 강의는 기록만, 캘린더엔 안 넣음
+          fresh.push({id:id,title:item.title||"학습 항목 완료",date:t,time:"",type:"lecture",done:true,source:"learningx",course:cname,xpValue:20,externalUrl:item.html_url||""});
+        });
+      });
+    });
+    // 수업 일정: 강좌 코드를 10개씩 묶어서 요청 (Canvas 제한)
+    var codes=courses.map(function(c){ return "course_"+c.id; }), chunks=[];
+    for(var i=0;i<codes.length;i+=10) chunks.push(codes.slice(i,i+10));
+    var evResults=await runPool(chunks,2,function(chunk){
+      return apiGetAll(base,token,"calendar_events?"+query({"type":"event","context_codes[]":chunk,"start_date":localYmd(shiftDay(weekStart,-7)),"end_date":localYmd(shiftDay(weekStart,28)),"per_page":"100"}),3);
+    });
+    evResults.forEach(function(r){
+      if(!r.ok){ failed++; return; }
+      r.value.forEach(function(ev){
+        if(!ev||!ev.id||!ev.start_at) return;
+        var when=dueDateParts(ev.start_at); if(!when) return;
+        fresh.push({id:"lx-event-"+ev.id,title:ev.title||"수업 일정",date:when.date,time:when.time,type:"class",done:false,source:"learningx",course:ev.context_name||"",xpValue:15,externalUrl:ev.html_url||""});
+      });
+    });
+    // 기존 일정과 합치기: 직접 만든 일정은 유지, LearningX 일정은 새 데이터로 교체(완료 상태는 보존)
+    var byId={}; fresh.forEach(function(x){ byId[x.id]=x; });
+    var merged=[];
+    state.tasks.forEach(function(old){
+      if(old.source!=="learningx"){ merged.push(old); return; }
+      if(byId[old.id]){ var f=byId[old.id]; f.done=f.done||old.done; merged.push(f); delete byId[old.id]; }
+    });
+    Object.keys(byId).forEach(function(id){ merged.push(byId[id]); });
+    state.tasks=merged;
+    var gained=0;
+    fresh.filter(function(x){ return x.done; }).forEach(function(x){
+      if(firstSync) state.ledger[x.id]=true;                    // 첫 연결: 과거 완료분은 XP 없이 기록만
+      else gained+=award(x.id,x.xpValue||20,x.title+" 완료 (LearningX)");
+    });
+    state.lxSynced=true; lmsConnected=true;
+    persist(); render();
+    return {courses:courses.length,tasks:fresh.length,gained:gained,failed:failed,firstSync:firstSync};
+  }
+  $("#openLms").addEventListener("click",function(){
+    var saved=""; try{ saved=localStorage.getItem(LMS_URL_KEY)||""; }catch(e){}
+    if(saved) $("#lmsUrl").value=saved;
+    $("#lmsMessage").textContent=""; openModal("lmsModal",saved?"#lmsToken":"#lmsUrl");
+  });
+  var syncing=false;
+  $("#lmsForm").addEventListener("submit",async function(e){
+    e.preventDefault(); if(syncing) return;
+    var base=$("#lmsUrl").value.trim().replace(/\/+$/,""), token=$("#lmsToken").value.trim(), msg=$("#lmsMessage"), btn=$("#connectBtn");
+    var parsed=null; try{ parsed=new URL(base); }catch(err){}
+    if(!parsed||parsed.protocol!=="https:"||parsed.pathname.replace(/\/+$/,"")!==""){ msg.textContent="https:// 로 시작하는 LMS 기본 주소만 입력해 주세요. (예: https://canvas.skku.edu)"; return; }
+    if(!token){ msg.textContent="액세스 토큰을 입력해 주세요."; return; }
+    base=parsed.origin; syncing=true; btn.disabled=true; btn.textContent="연결 중…"; msg.textContent="LMS에서 강좌와 일정을 확인하고 있어요.";
+    try{
+      var r=await syncLearningX(base,token);
+      try{ localStorage.setItem(LMS_URL_KEY,base); }catch(err){}
+      closeModal("lmsModal");
+      showToast(r.courses+"개 강좌 동기화 · 일정 "+r.tasks+"개"+(r.firstSync?" (첫 연결: 기존 완료분은 기록만)":r.gained?" · +"+r.gained+" XP":"")+(r.failed?" · "+r.failed+"건은 불러오지 못했어요":""));
+      if(r.gained) celebrate(r.gained,"exp","complete"); else react("talk",2000);
+    }catch(err){
+      msg.textContent=err.name==="AbortError"?"응답 시간이 초과됐어요. LMS 주소와 인터넷 연결을 확인해 주세요."
+        :err.status?err.message
+        :"LMS에 연결하지 못했어요. 인터넷이 끊겼거나, 학교 LMS가 이 사이트에서의 직접 접속(CORS)을 허용하지 않는 경우예요. ‘데모로 둘러보기’로 기능을 확인할 수 있어요.";
+    }finally{
+      $("#lmsToken").value=""; token="";                         // 성공·실패와 관계없이 토큰 입력란 비우기
+      syncing=false; btn.disabled=false; btn.textContent="연결하고 동기화";
+    }
+  });
+
+  /* ───────── 16. 시작 ───────── */
+  render();
+  entrance();
+  if(comebackActive&&state.nickname) showCheer("comeback",true);
+  // 자주 쓰는 반응 GIF는 화면이 뜬 뒤 미리 불러 두기
+  if(!REDUCED_MOTION) setTimeout(function(){ ["exp","levelup","study","cheer","mission","pet"].forEach(function(n){ var im=new Image(); im.src="assets/character/"+n+".gif"; }); },1500);
+})();
+</script>
+</body>
+</html>
