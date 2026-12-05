@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 270" role="img" aria-label="농기구가 놓인 밭: 울타리에 기댄 갈퀴, 흙에 꽂힌 삽, 물뿌리개, 강낭콩 바구니와 고랑마다 돋은 새싹">
+  <defs>
+    <linearGradient id="ftSoil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a98159" stop-opacity="0"/>
+      <stop offset=".26" stop-color="#a98159" stop-opacity="1"/>
+      <stop offset="1" stop-color="#8e6446"/>
+    </linearGradient>
+    <g id="ftSprout">
+      <path d="M0 0 V-9" stroke="#4f8a3a" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M0 -7 C-6 -7 -9 -11 -9 -15 C-4 -15 0 -12 0 -7 Z" fill="#8cc46a" stroke="#3b2418" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M0 -8 C5 -8 9 -12 9 -16 C4 -16 0 -13 0 -8 Z" fill="#a8d97e" stroke="#3b2418" stroke-width="1.6" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <!-- 언덕 -->
+  <path d="M-10 108 C70 70 150 76 230 90 C320 104 400 66 530 84 L530 160 L-10 160 Z" fill="#cfe6b0"/>
+  <path d="M-10 124 C90 104 190 110 270 118 C360 126 440 106 530 112 L530 170 L-10 170 Z" fill="#b5d78c"/>
+
+  <!-- 밭: 흙 색이 위로 갈수록 투명해져 언덕·하늘과 부드럽게 섞임 -->
+  <g>
+    <path d="M-10 100 L530 100 L530 280 L-10 280 Z" fill="url(#ftSoil)"/>
+    <g fill="none" stroke="#6f4a32" stroke-width="5" stroke-linecap="round" opacity=".55">
+      <path d="M-10 160 C120 154 400 154 530 160"/>
+      <path d="M-10 190 C120 183 400 183 530 190"/>
+      <path d="M-10 224 C120 216 400 216 530 224"/>
+      <path d="M-10 262 C120 253 400 253 530 262"/>
+    </g>
+    <g fill="none" stroke="#c39a6c" stroke-width="3" stroke-linecap="round" opacity=".5">
+      <path d="M-10 168 C120 162 400 162 530 168"/>
+      <path d="M-10 199 C120 192 400 192 530 199"/>
+      <path d="M-10 234 C120 226 400 226 530 234"/>
+    </g>
+  </g>
+
+  <!-- 고랑의 새싹 -->
+  <g>
+    <use href="#ftSprout" transform="translate(196 156) scale(.8)"/><use href="#ftSprout" transform="translate(246 155) scale(.8)"/><use href="#ftSprout" transform="translate(296 155) scale(.8)"/><use href="#ftSprout" transform="translate(346 156) scale(.8)"/>
+    <use href="#ftSprout" transform="translate(178 186) scale(.95)"/><use href="#ftSprout" transform="translate(236 185) scale(.95)"/><use href="#ftSprout" transform="translate(294 185) scale(.95)"/><use href="#ftSprout" transform="translate(352 186) scale(.95)"/>
+    <use href="#ftSprout" transform="translate(222 219) scale(1.1)"/><use href="#ftSprout" transform="translate(290 218) scale(1.1)"/><use href="#ftSprout" transform="translate(358 219) scale(1.1)"/>
+  </g>
+
+  <!-- 울타리 -->
+  <g stroke="#3b2418" stroke-width="3" stroke-linejoin="round">
+    <rect x="10" y="112" width="128" height="10" rx="4" fill="#d9a96c"/>
+    <rect x="10" y="134" width="128" height="10" rx="4" fill="#d9a96c"/>
+    <path d="M18 160 V100 L26 90 L34 100 V160 Z" fill="#e4b87c"/>
+    <path d="M62 162 V102 L70 92 L78 102 V162 Z" fill="#e4b87c"/>
+    <path d="M106 164 V104 L114 94 L122 104 V164 Z" fill="#e4b87c"/>
+  </g>
+  <path d="M22 104 V150 M66 106 V152 M110 108 V154" stroke="#fff" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+
+  <!-- 울타리에 기댄 갈퀴 -->
+  <g stroke="#3b2418" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 52 L132 196" stroke-width="9"/>
+    <path d="M58 52 L132 196" stroke="#c98d55" stroke-width="5"/>
+    <path d="M36 50 L84 26" stroke-width="10"/>
+    <path d="M36 50 L84 26" stroke="#9aa7ae" stroke-width="6"/>
+    <path d="M40 48 L32 36 M52 42 L44 30 M64 36 L56 24 M76 30 L68 18" stroke-width="3.2"/>
+  </g>
+
+  <!-- 흙에 꽂힌 삽 -->
+  <g stroke="#3b2418" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M452 92 L432 196" stroke-width="9"/>
+    <path d="M452 92 L432 196" stroke="#c98d55" stroke-width="5"/>
+    <path d="M438 84 H468" stroke-width="10"/>
+    <path d="M438 84 H468" stroke="#c98d55" stroke-width="6"/>
+    <path d="M414 190 C412 206 418 222 430 230 C442 224 452 212 452 196 Z" fill="#b8c4ca" stroke-width="3"/>
+    <path d="M422 198 C422 208 426 216 431 220" fill="none" stroke="#fff" stroke-width="2.4" opacity=".6"/>
+  </g>
+  <path d="M408 228 C420 222 442 222 456 229" fill="none" stroke="#6f4a32" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+
+  <!-- 물뿌리개 -->
+  <g stroke="#3b2418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M86 238 L50 212" stroke-width="12"/>
+    <path d="M86 238 L50 212" stroke="#7fc1d8" stroke-width="6"/>
+    <path d="M42 205 L56 216" stroke-width="10"/>
+    <path d="M42 205 L56 216" stroke="#9fd2e3" stroke-width="5"/>
+    <rect x="80" y="210" width="62" height="48" rx="12" fill="#7fc1d8"/>
+    <path d="M94 210 C94 190 128 190 128 210" fill="none" stroke-width="7"/>
+    <path d="M94 210 C94 190 128 190 128 210" fill="none" stroke="#9fd2e3" stroke-width="3"/>
+    <rect x="88" y="222" width="20" height="8" rx="4" fill="#fff" stroke="none" opacity=".45"/>
+  </g>
+  <g fill="#8fd0ee"><path d="M36 222 c-2 4 -2 7 0 8 c2 -1 2 -4 0 -8 z"/><path d="M28 232 c-2 4 -2 7 0 8 c2 -1 2 -4 0 -8 z"/><path d="M40 238 c-2 4 -2 7 0 8 c2 -1 2 -4 0 -8 z"/></g>
+
+  <!-- 강낭콩 바구니 -->
+  <g stroke="#3b2418" stroke-width="3" stroke-linejoin="round">
+    <path d="M316 242 C316 228 326 222 346 222 L380 222 C398 222 406 228 406 242 L400 262 C398 266 394 268 388 268 L334 268 C328 268 324 266 322 262 Z" fill="#e0aa63"/>
+    <ellipse cx="333" cy="222" rx="12" ry="8" fill="#b4463c"/><ellipse cx="356" cy="218" rx="12" ry="8" fill="#c0503f"/><ellipse cx="379" cy="221" rx="12" ry="8" fill="#b4463c"/><ellipse cx="366" cy="226" rx="11" ry="7" fill="#a93e35"/>
+    <path d="M314 230 H408" stroke-width="5"/>
+    <path d="M314 230 H408" stroke="#f0c486" stroke-width="2"/>
+  </g>
+  <path d="M330 244 H396 M328 256 H394" stroke="#b9823f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M328 215 c3 -3 7 -4 10 -3 M351 211 c3 -3 7 -4 10 -3" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>
+</svg>
